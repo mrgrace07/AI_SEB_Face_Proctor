@@ -1,0 +1,50 @@
+# config/settings.yaml
+system:
+  fps: 1                        # frames per second for processing
+  frame_width: 640
+  frame_height: 480
+  device: "auto"                # auto, cpu, cuda
+
+temporal:
+  window_seconds: 3            # sliding window duration
+  min_frames_for_flag: 2        # minimum frames to flag an event
+
+thresholds:
+  # Head Pose (degrees)
+  yaw_limit: 50                 # horizontal turn
+  pitch_limit: 20               # up/down tilt
+  roll_limit: 20                # tilt sideways
+  pose_duration_seconds: 2.0    # how long before flagging
+
+  # Gaze
+  gaze_deviation_limit: 0.35    # 0.0 = center, 1.0 = edge
+
+  # Mouth
+  mar_talking_threshold: 0.45
+  mar_yawn_threshold: 0.65
+  talking_min_frames: 8         # frames to confirm talking
+
+  # Face
+  face_similarity_threshold: 0.75  # cosine similarity
+  liveness_blink_interval: 20       # seconds max without blink
+
+scoring:
+  weights:
+    looking_away: 2
+    talking: 3
+    phone_detected: 5
+    earphone_detected: 3
+    multiple_faces: 10
+    no_face: 4
+    identity_mismatch: 10
+    liveness_fail: 8
+
+  levels:
+    normal: 10
+    suspicious: 25
+    cheating: 50
+
+logging:
+  output_dir: "logs/"
+  save_flagged_frames: true
+  report_format: "json"

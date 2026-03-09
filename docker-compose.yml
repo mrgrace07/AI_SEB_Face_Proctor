@@ -1,0 +1,50 @@
+# docker-compose.yml
+version: "3.9"
+
+services:
+  proctoring-cpu:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BASE_IMAGE: python:3.10-slim
+    image: proctoring:cpu
+    container_name: proctoring-cpu
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./logs:/app/logs
+      - ./config:/app/config
+    environment:
+      - PROCTORING_DEVICE=cpu
+    profiles: ["cpu"]
+    restart: unless-stopped
+
+  proctoring-gpu:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BASE_IMAGE: pytorch/pytorch:2.1.0-cuda12.1-cudnn8-runtime
+    image: proctoring:gpu
+    container_name: proctoring-gpu
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./logs:/app/logs
+      - ./config:/app/config
+    environment:
+      - PROCTORING_DEVICE=cuda
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    profiles: ["gpu"]
+    restart: unless-stopped
+
+# Usage:
+#   CPU: docker compose --profile cpu up
+#   GPU: docker compose --profile gpu up
